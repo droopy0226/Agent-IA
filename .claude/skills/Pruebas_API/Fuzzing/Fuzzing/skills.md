@@ -1,12 +1,6 @@
 ---
 name: Analizador de contexto de los parametros y límites para fuzzing de API
 description: Su función principal es procesar las solicitudes y respuestas recopiladas durante el tráfico de prueba para categorizar los parámetros de entrada, modelar sus rangos permitidos y descubrir secuencias operativas. Con este análisis, el agente genera payloads optimizados que omiten entradas irrelevantes y priorizan valores inválidos marginales (edge cases) y vectores de escalada de privilegios o salto de alcance.
-type: prompt
-whenToUse: Cuando el usuario me pide escribir, modificar o revisar la documentacion expuesta.
-disableModelInvocation: false
-arguments:
-  - target
-  - mode
 ---
 
 

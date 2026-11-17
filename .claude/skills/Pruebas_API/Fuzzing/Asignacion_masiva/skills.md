@@ -1,12 +1,6 @@
 ---
 name: Auditoria de asignación masiva de API
 description: El agente analiza contratos de API, intercepta peticiones de creación y actualización de recursos, e inyecta parámetros no documentados o privilegiados para evaluar si los marcos de trabajo subyacentes mapean propiedades internas directamente a la base de datos sin una validación estricta de DTOs (Data Transfer Objects).
-type: prompt
-whenToUse: Cuando el usuario me pide escribir, modificar o revisar la documentacion expuesta.
-disableModelInvocation: false
-arguments:
-  - target
-  - mode
 ---
 
 

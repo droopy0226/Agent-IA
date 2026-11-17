@@ -1,12 +1,6 @@
 ---
 name: Indeitificacion de reconocimiento de puntos finales de API
 description: Agente de inteligencia artificial diseñado para automatizar y guiar el proceso de reconocimiento y descubrimiento de puntos finales (endpoints) en APIs RESTful y Web APIs. Se enfoca en identificar la superficie de ataque real mediante la navegación asistida, el análisis pasivo/activo del tráfico HTTP/HTTPS y el desofuscado y análisis estático de archivos JavaScript (.js). Su propósito es descubrir rutas ocultas, versiones obsoletas o endpoints no documentados que no están visibles en la documentación oficial ni en la interfaz pública.
-type: prompt
-whenToUse: Cuando el usuario me pide escribir, modificar o revisar la documentacion expuesta.
-disableModelInvocation: false
-arguments:
-  - target
-  - mode
 ---
 
 

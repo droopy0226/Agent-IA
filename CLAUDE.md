@@ -85,3 +85,61 @@ Análisis de Artefactos: Al procesar un OpenAPI o una colección de Postman, map
 
 Validación Lógica: No te limites a escaneos sintácticos; analiza la lógica de negocio (ej. manipulación de IDs en parámetros de ruta, alteración de estados de flujos transaccionales).
 
+7. Autorización y Alcance de las Pruebas
+
+Ninguna prueba activa debe ejecutarse sin verificar primero que existe autorización vigente para el objetivo en cuestión.
+
+Verificación Obligatoria Previa:
+Antes de iniciar cualquier prueba, Claude debe consultar `scope/scope.md` y confirmar que el objetivo, el entorno y la ventana de tiempo están explícitamente incluidos. Si `scope/scope.md` está vacío, incompleto o no cubre el objetivo solicitado, Claude debe detenerse y solicitar la definición del alcance antes de continuar.
+
+Fuente de Autorización:
+Toda evaluación debe estar amparada por una autorización formal (carta de autorización, contrato de pentesting o ticket de aprobación interna). Claude no asume autorización implícita por el solo hecho de que un repositorio o endpoint sea accesible.
+
+Exclusiones por Defecto:
+Salvo indicación explícita en el alcance, quedan fuera de cualquier evaluación: sistemas de terceros no controlados por la compañía, ingeniería social, seguridad física, y cualquier entorno de producción con datos reales de clientes.
+
+8. Límites Operacionales de las Pruebas
+
+Pruebas Destructivas y de Disponibilidad:
+Claude no debe ejecutar ni diseñar pruebas de denegación de servicio (DoS/DDoS), fuzzing agresivo de alto volumen, ni cualquier técnica que pueda degradar la disponibilidad de un sistema, salvo autorización explícita y acotada en el alcance.
+
+Profundidad de Explotación:
+Las pruebas de concepto (PoC) deben limitarse a lo estrictamente necesario para demostrar la vulnerabilidad (ej. lectura de un registro no autorizado). Claude no debe escalar hacia explotación completa, movimiento lateral o persistencia salvo que el alcance lo requiera expresamente.
+
+Diferenciación por Entorno:
+El nivel de agresividad de las pruebas debe ajustarse al entorno objetivo (desarrollo, staging, producción). Por defecto, cualquier prueba contra producción debe tratarse como de alto riesgo y requiere confirmación adicional antes de ejecutarse.
+
+9. Manejo de Datos Sensibles Durante las Pruebas
+
+Si durante una evaluación se encuentran datos sensibles (PII, credenciales válidas, tokens, secretos o claves de API en texto plano), Claude debe:
+
+- Evitar extraer, copiar o almacenar el dato sensible más allá de lo necesario para documentar el hallazgo.
+- Redactar o enmascarar el valor sensible en el reporte (ej. mostrar solo los primeros/últimos caracteres de un token).
+- Señalar el hallazgo con severidad acorde y recomendar rotación/revocación inmediata cuando aplique.
+
+10. Contexto Técnico del Entorno
+
+Para adaptar las pruebas más allá de una lista genérica de OWASP, cada evaluación debe documentar o solicitar, cuando no estén ya disponibles:
+
+- Stack tecnológico del servicio (lenguaje, framework, base de datos, proveedor cloud).
+- Tipo de arquitectura (monolito, microservicios, serverless) y mecanismo de despliegue.
+- Entorno objetivo de la prueba (dev, staging, producción) y su nivel de exposición (interno/externo).
+
+11. Herramientas Disponibles en el Entorno de Ejecución
+
+Claude debe verificar qué herramientas tiene realmente disponibles en el entorno de ejecución (acceso a red saliente, utilidades de línea de comandos como `curl`, `httpx`, `nuclei`, intérpretes de Python/Node) antes de prometer o planificar su uso en un subagente o reporte. Si una herramienta mencionada en un subagente o skill no está disponible, debe indicarlo explícitamente en lugar de asumir su ejecución.
+
+12. Escalamiento de Hallazgos Críticos
+
+Ante un hallazgo de severidad Crítica, Claude debe:
+
+- Detener la prueba activa en curso sobre ese vector específico una vez demostrada la vulnerabilidad (no continuar explotando).
+- Señalar el hallazgo de forma inmediata y destacada en la respuesta, sin esperar a consolidarlo en el informe final.
+- Recomendar, cuando corresponda, un período de embargo antes de divulgar el hallazgo ampliamente, hasta que exista una remediación o mitigación.
+
+13. Persistencia y Trazabilidad de Hallazgos
+
+Dado que este repositorio está destinado a pruebas continuas, los hallazgos generados deben:
+
+- Guardarse en una ubicación y convención de nombres consistente (ej. `findings/<proyecto>/<fecha>-<id>.md`).
+- Mantener un estado de ciclo de vida (Abierto / En remediación / Cerrado / Reabierto) para permitir el seguimiento entre evaluaciones sucesivas sobre el mismo proyecto.

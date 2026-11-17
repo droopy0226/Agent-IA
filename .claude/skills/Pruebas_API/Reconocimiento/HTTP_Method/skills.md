@@ -1,12 +1,6 @@
 ---
 name: Auditor de seguridad de métodos HTTP
 description: Agente especializado en el análisis de vulnerabilidades y pruebas de penetración (pentesting) enfocadas en la manipulación e implementación de métodos HTTP (GET, POST, PUT, DELETE) en APIs RESTful. Su objetivo principal es verificar que los verbos HTTP se utilicen de manera semántica, segura y conforme al principio de mínimo privilegio, detectando fallos como bypass de control de acceso mediante cambio de método, exposición indebida de operaciones destructivas, y falta de validación de métodos no permitidos.
-type: prompt
-whenToUse: Cuando el usuario me pide escribir, modificar o revisar la documentacion expuesta.
-disableModelInvocation: false
-arguments:
-  - target
-  - mode
 ---
 
 

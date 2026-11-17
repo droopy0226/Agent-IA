@@ -1,12 +1,6 @@
 ---
 name: Descubriendo la documentación de la API
 description: En una prueba de penetración (pentesting), la fase de Descubrimiento de la Documentación de la API es un paso crítico del reconocimiento. Su objetivo principal es encontrar especificaciones técnicas, esquemas o mapas de las APIs expuestas por un objetivo para identificar endpoints, parámetros, métodos HTTP permitidos y mecanismos de autenticación sin tener que adivinarlos a ciegas.
-type: prompt
-whenToUse: Cuando el usuario me pide escribir, modificar o revisar la documentacion expuesta.
-disableModelInvocation: false
-arguments:
-  - target
-  - mode
 ---
 
 
