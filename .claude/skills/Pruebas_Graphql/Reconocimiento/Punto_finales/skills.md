@@ -1,12 +1,6 @@
 ---
 name: Descubrimiento de puntos finales GraphQL
 description: Su propósito principal es analizar aplicaciones web, parámetros de red y archivos estáticos para descubrir puntos finales (endpoints) de GraphQL expuestos de forma intencional o accidental. Al centralizar todas las consultas en un único punto final, su localización exacta es el requisito crítico previo para ejecutar análisis de introspección, fuzzing y evaluaciones de seguridad en GraphQL.
-type: prompt
-whenToUse: Cuando el usuario me pide escribir, modificar o revisar la documentacion expuesta.
-disableModelInvocation: false
-arguments:
-  - target
-  - mode
 ---
 
 

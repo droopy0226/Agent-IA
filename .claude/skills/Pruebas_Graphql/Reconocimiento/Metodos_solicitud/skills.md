@@ -1,13 +1,6 @@
-
 ---
 name: Analizador de métodos y tipos de contenido
 description: Su objetivo es evaluar cómo una interfaz GraphQL procesa diferentes métodos de solicitud (GET, POST) y tipos de contenido (application/json, x-www-form-urlencoded, multipart/form-data). Ayuda a identificar vectores de ries>
-type: prompt
-whenToUse: Cuando el usuario me pide escribir, modificar o revisar la documentacion expuesta.
-disableModelInvocation: false
-arguments:
-  - target
-  - mode
 ---
 
 

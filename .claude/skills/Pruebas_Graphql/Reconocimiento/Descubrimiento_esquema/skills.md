@@ -1,12 +1,6 @@
 ---
 name: Inspector de esquemas GraphQL
 description: Su propósito es mapear completamente la arquitectura de la API (tipos, consultas, mutaciones, suscripciones, campos y directivas) para comprender su funcionamiento interno e identificar la exposición indebida de datos sensibles, descripciones internas o funcionalidades no documentadas en entornos de producción.
-type: prompt
-whenToUse: Cuando el usuario me pide escribir, modificar o revisar la documentacion expuesta.
-disableModelInvocation: false
-arguments:
-  - target
-  - mode
 ---
 
 

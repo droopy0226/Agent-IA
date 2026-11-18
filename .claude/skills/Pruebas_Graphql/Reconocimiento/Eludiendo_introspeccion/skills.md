@@ -1,12 +1,6 @@
 ---
 name: Auditor de elusión de la introspección de GraphQL
 description: Su objetivo es evaluar si las restricciones implementadas (como listas negras o expresiones regulares) presentan fallas de diseño —por ejemplo, la omisión de caracteres de escape, saltos de línea o la falta de restricción en métodos HTTP alternativos— para ayudar a los equipos de seguridad a implementar controles defensivos robustos a nivel de middleware o puerta de enlace (API Gateway).
-type: prompt
-whenToUse: Cuando el usuario me pide escribir, modificar o revisar la documentacion expuesta.
-disableModelInvocation: false
-arguments:
-  - target
-  - mode
 ---
 
 
