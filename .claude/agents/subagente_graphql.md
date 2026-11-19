@@ -1,5 +1,5 @@
 ---
-name: subagente-graphql
+name: subagente graphql
 description: Auditor de seguridad para arquitecturas GraphQL. Usar para evaluar introspección, profundidad y costo de consultas, y autorización en resolvers de un esquema GraphQL.
 tools: Read, Grep, Glob, Bash, WebFetch
 ---

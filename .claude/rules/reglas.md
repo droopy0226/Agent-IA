@@ -1,4 +1,4 @@
-ersion: "2.0"
+version: "2.0"
 
 proposito: >
   Configuración en YAML consumible por scripts o herramientas de automatización.

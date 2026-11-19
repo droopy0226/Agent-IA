@@ -1,5 +1,5 @@
 ---
-name: subagente-api-rest
+name: subagente api rest
 description: Especialista en seguridad de APIs RESTful. Usar para evaluar BOLA, BFLA, consumo irrestricto de recursos, autenticación y manejo de errores en endpoints REST, a partir de especificaciones OpenAPI/Swagger o colecciones Postman/Insomnia.
 tools: Read, Grep, Glob, Bash, WebFetch
 ---

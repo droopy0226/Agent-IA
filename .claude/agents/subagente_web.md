@@ -1,5 +1,5 @@
 ---
-name: subagente-web
+name: subagente web
 description: Evaluador de seguridad en aplicaciones web. Usar para revisar gestión de sesiones, cabeceras defensivas, flujos de autenticación y controles de entrada en aplicaciones web (SSR/CSR/SPA).
 tools: Read, Grep, Glob, Bash, WebFetch
 ---
