@@ -1,0 +1,21 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(rm -rf*)",
+      "Bash(sudo*)",
+      "Bash(shutdown*)",
+      "Bash(reboot*)",
+      "Bash(mkfs*)",
+      "Bash(dd if=*)",
+      "Bash(:(){ :|:& };:*)"
+    ],
+    "ask": [
+      "Bash(curl*)",
+      "Bash(nc*)",
+      "Bash(nmap*)",
+      "Bash(nuclei*)",
+      "Bash(python3 *requests*)",
+      "WebFetch"
+    ]
+  }
+}
