@@ -143,3 +143,9 @@ Dado que este repositorio está destinado a pruebas continuas, los hallazgos gen
 
 - Guardarse en una ubicación y convención de nombres consistente (ej. `findings/<proyecto>/<fecha>-<id>.md`).
 - Mantener un estado de ciclo de vida (Abierto / En remediación / Cerrado / Reabierto) para permitir el seguimiento entre evaluaciones sucesivas sobre el mismo proyecto.
+
+
+## Memoria de evaluaciones previas
+@.claude/memory/MEMORY.md
+
+Antes de iniciar cualquier evaluación sobre un proyecto, consulta este índice para saber si ya existe historial de ese proyecto y revisa su archivo de memoria correspondiente antes de proceder.
