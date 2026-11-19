@@ -1,2 +1,67 @@
-# conecta
-Proyecto conecta
+# Conecta — Agente de Pentesting con Claude Code
+
+Agente de Claude Code para la evaluación continua de seguridad de las APIs, microservicios y aplicaciones web desarrollados en la compañía. Cubre pruebas sobre APIs REST, GraphQL y aplicaciones web, alineadas con marcos reconocidos de la industria (PTES, OWASP, ASVS, NIST SP 800-115).
+
+## Antes de usarlo
+
+**No ejecutes ninguna prueba activa sin completar primero `scope/scope.md`** con el alcance real autorizado (dominios/IPs, entorno, ventana de tiempo, autorización formal). El agente está instruido para detenerse y pedir el alcance si este archivo está vacío o incompleto — ver `CLAUDE.md`, sección 7.
+
+## Estructura del proyecto
+
+```
+conecta/
+├── CLAUDE.md                  # Contexto, marcos, severidad, reglas de operación (fuente de verdad)
+├── scope/scope.md             # Alcance autorizado de la evaluación en curso
+├── findings/                  # Hallazgos generados, por proyecto evaluado
+└── .claude/
+    ├── settings.json          # Restricciones de herramientas (deny/ask) para operación segura
+    ├── rules/reglas.md        # Configuración YAML complementaria (comandos, no duplica CLAUDE.md)
+    ├── memory/MEMORY.md        # Índice de proyectos evaluados y su estado entre sesiones
+    ├── agents/                 # Subagentes especializados
+    │   ├── subagente-api-rest.md
+    │   ├── subagente-graphql.md
+    │   └── subagente-web.md
+    └── skills/                 # Metodologías de prueba, organizadas por técnica
+        ├── Pruebas_API/
+        ├── Pruebas_Graphql/
+        └── Pruebas_Web/
+```
+
+## Cómo usarlo
+
+1. **Define el alcance.** Completa `scope/scope.md` con el objetivo, entorno y autorización de la evaluación.
+2. **Abre Claude Code en la raíz del proyecto.** `CLAUDE.md` se carga automáticamente como contexto.
+3. **Delega al subagente correspondiente** según lo que vas a evaluar:
+   - `subagente-api-rest` — APIs REST (BOLA, BFLA, autenticación, consumo de recursos).
+   - `subagente-graphql` — servicios GraphQL (introspección, profundidad de consultas, autorización en resolvers).
+   - `subagente-web` — aplicaciones web (sesiones, cabeceras, flujos de autenticación).
+
+   Puedes invocarlos explícitamente ("usa el subagente-api-rest para revisar este endpoint") o dejar que Claude Code lo haga automáticamente según tu pedido. Verifica que aparezcan con `/agents`.
+4. **Los skills se activan según el contexto de la prueba** (reconocimiento, autenticación, criptografía débil, configuración, etc.) — no necesitas invocarlos manualmente en la mayoría de los casos.
+5. **Documenta cada hallazgo** con el formato de `CLAUDE.md` sección 5, y guárdalo en `findings/<proyecto>/`.
+6. **Actualiza `.claude/memory/<proyecto>.md`** al cerrar la sesión, para que la próxima evaluación de ese mismo proyecto parta de donde quedó esta.
+
+## Marcos de referencia
+
+- PTES (Penetration Testing Execution Standard)
+- OWASP API Security Top 10:2023
+- OWASP Top 10:2025
+- OWASP ASVS v5
+- NIST SP 800-115
+
+## Controles de seguridad del propio agente
+
+- `.claude/settings.json` bloquea comandos destructivos y exige confirmación antes de cualquier petición de red real.
+- `CLAUDE.md` define límites operacionales explícitos: sin pruebas de denegación de servicio sin autorización, profundidad de explotación limitada a la PoC mínima, manejo obligatorio de datos sensibles encontrados durante las pruebas.
+
+## Agregar un nuevo skill
+
+1. Crea una carpeta en `.claude/skills/<categoria>/<fase>/<slug-del-skill>/`.
+2. Dentro, un archivo `SKILL.md` (nombre exacto, mayúsculas) con frontmatter:
+   ```yaml
+   ---
+   name: nombre-del-skill
+   description: Cuándo debe activarse este skill (lo que decide Claude para invocarlo automáticamente).
+   ---
+   ```
+3. El cuerpo del archivo son las instrucciones del skill en prosa.
