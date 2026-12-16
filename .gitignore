@@ -1,4 +1,28 @@
-#ignorar este directorio
-.git/
+# Python: caché generada al ejecutar el hook y los scripts de prueba
+__pycache__/
+*.py[cod]
+.venv/
+venv/
 
-!.claude/
+# Claude Code: configuración personal de cada analista (no se comparte)
+.claude/settings.local.json
+CLAUDE.local.md
+
+# Secretos y variables de entorno: tokens y credenciales de prueba nunca se versionan (CLAUDE.md §9)
+.env
+.env.*
+*.pem
+*.key
+
+# Salidas en bruto de herramientas: pueden contener respuestas con datos sensibles.
+# Lo que haya que conservar va, enmascarado, en un hallazgo de findings/.
+*.log
+salidas/
+tmp/
+*.har
+
+# Sistema operativo y editores
+.DS_Store
+*.swp
+.vscode/
+.idea/
