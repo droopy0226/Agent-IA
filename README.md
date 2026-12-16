@@ -21,10 +21,11 @@ conecta/
     │   ├── subagente-api-rest.md
     │   ├── subagente-graphql.md
     │   └── subagente-web.md
-    └── skills/                 # Metodologías de prueba, organizadas por técnica
-        ├── Pruebas_API/
-        ├── Pruebas_Graphql/
-        └── Pruebas_Web/
+    └── skills/                 # Metodologías de prueba (114), un nivel, agrupadas por prefijo
+        ├── api-*/SKILL.md      # REST — OWASP API Top 10:2023, reconocimiento, fuzzing (15)
+        ├── gql-*/SKILL.md      # GraphQL — reconocimiento y pentesting (10)
+        └── web-*/SKILL.md      # Web — categorías WSTG: recon, config, ident, authn, authz,
+                                #   sesion, cripto, logica, cliente, errores (89)
 ```
 
 ## Cómo usarlo
@@ -56,12 +57,14 @@ conecta/
 
 ## Agregar un nuevo skill
 
-1. Crea una carpeta en `.claude/skills/<categoria>/<fase>/<slug-del-skill>/`.
-2. Dentro, un archivo `SKILL.md` (nombre exacto, mayúsculas) con frontmatter:
+1. Crea una carpeta **directamente** bajo `.claude/skills/<nombre-del-skill>/`. Claude Code solo descubre skills a un nivel de profundidad: carpetas anidadas como `.claude/skills/Pruebas_API/Pentesting/<skill>/` **no se cargan**.
+2. El nombre de la carpeta lleva el prefijo de su categoría (`api-`, `gql-`, `web-<área>-`) y usa solo minúsculas, números y guiones (sin tildes, `ñ` ni espacios; máximo 64 caracteres).
+3. Dentro, un archivo `SKILL.md` (nombre exacto, mayúsculas) con frontmatter cuyo `name` coincide con el nombre de la carpeta:
    ```yaml
    ---
-   name: nombre-del-skill
+   name: api-nombre-del-skill
    description: Cuándo debe activarse este skill (lo que decide Claude para invocarlo automáticamente).
    ---
    ```
-3. El cuerpo del archivo son las instrucciones del skill en prosa.
+4. El cuerpo del archivo son las instrucciones del skill en prosa.
+5. Reinicia Claude Code y comprueba que el skill aparece en la lista de skills disponibles.
