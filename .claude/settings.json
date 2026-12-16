@@ -2,6 +2,11 @@
   "permissions": {
     "deny": [
       "Bash(rm -rf*)",
+      "Bash(rm -fr*)",
+      "Bash(rm -r *)",
+      "Bash(rm -R *)",
+      "Bash(rm --recursive*)",
+      "Bash(find * -delete*)",
       "Bash(sudo*)",
       "Bash(shutdown*)",
       "Bash(reboot*)",
@@ -11,11 +16,33 @@
     ],
     "ask": [
       "Bash(curl*)",
-      "Bash(nc*)",
-      "Bash(nmap*)",
+      "Bash(wget*)",
+      "Bash(httpx*)",
+      "Bash(ffuf*)",
+      "Bash(sqlmap*)",
       "Bash(nuclei*)",
-      "Bash(python3 *requests*)",
+      "Bash(nmap*)",
+      "Bash(nc*)",
+      "Bash(ncat*)",
+      "Bash(newman*)",
+      "Bash(openssl s_client*)",
+      "Bash(python3 *)",
+      "Bash(node *)",
       "WebFetch"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|WebFetch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/scope_guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
     ]
   }
 }

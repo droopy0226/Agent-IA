@@ -92,6 +92,9 @@ Ninguna prueba activa debe ejecutarse sin verificar primero que existe autorizac
 Verificación Obligatoria Previa:
 Antes de iniciar cualquier prueba, Claude debe consultar `scope/scope.md` y confirmar que el objetivo, el entorno y la ventana de tiempo están explícitamente incluidos. Si `scope/scope.md` está vacío, incompleto o no cubre el objetivo solicitado, Claude debe detenerse y solicitar la definición del alcance antes de continuar.
 
+Control Técnico del Alcance:
+El hook `.claude/hooks/scope_guard.py` (PreToolUse sobre Bash y WebFetch) bloquea las peticiones de red a objetivos que no figuren en el bloque `scope-targets` de `scope/scope.md` o fuera de su ventana de tiempo. Si una llamada es denegada por este hook, Claude no debe intentar llegar al mismo objetivo por otra vía (otra herramienta, script o subagente): debe informar al usuario para que actualice el alcance.
+
 Fuente de Autorización:
 Toda evaluación debe estar amparada por una autorización formal (carta de autorización, contrato de pentesting o ticket de aprobación interna). Claude no asume autorización implícita por el solo hecho de que un repositorio o endpoint sea accesible.
 

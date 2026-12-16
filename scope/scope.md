@@ -5,6 +5,18 @@
 - Ejemplo: `api-staging.miempresa.com`
 - Ejemplo: `10.20.0.0/24` (entorno de staging interno)
 
+<!--
+Lista que lee el hook .claude/hooks/scope_guard.py: un objetivo por línea.
+  api-staging.miempresa.com    host exacto
+  *.staging.miempresa.com      subdominios (no incluye el dominio base)
+  localhost:3000               host y puerto concretos
+  10.20.0.0/24                 IP o rango CIDR
+Si el bloque está vacío o la fecha actual está fuera de la ventana de tiempo,
+el hook bloquea curl, httpx, nmap, WebFetch, etc. Las líneas con # son comentarios.
+-->
+```scope-targets
+```
+
 ## Entornos permitidos
 - [ ] Desarrollo
 - [ ] Staging / QA

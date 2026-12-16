@@ -11,16 +11,20 @@ Agente de Claude Code para la evaluación continua de seguridad de las APIs, mic
 ```
 conecta/
 ├── CLAUDE.md                  # Contexto, marcos, severidad, reglas de operación (fuente de verdad)
-├── scope/scope.md             # Alcance autorizado de la evaluación en curso
+├── scope/scope.md             # Alcance autorizado; el bloque `scope-targets` lo aplica el hook
 ├── findings/                  # Hallazgos generados, por proyecto evaluado
+│   ├── README.md              # Convención de nombres, IDs y ciclo de vida
+│   ├── _plantilla.md          # Plantilla de hallazgo (formato CLAUDE.md §5)
+│   └── <proyecto>/<AAAA-MM-DD>-<ID>.md
 └── .claude/
-    ├── settings.json          # Restricciones de herramientas (deny/ask) para operación segura
+    ├── settings.json          # Permisos (deny/ask) y registro del hook de alcance
+    ├── hooks/scope_guard.py   # Bloquea peticiones de red fuera de scope/scope.md
     ├── rules/reglas.md        # Configuración YAML complementaria (comandos, no duplica CLAUDE.md)
     ├── memory/MEMORY.md        # Índice de proyectos evaluados y su estado entre sesiones
-    ├── agents/                 # Subagentes especializados
-    │   ├── subagente-api-rest.md
-    │   ├── subagente-graphql.md
-    │   └── subagente-web.md
+    ├── agents/                 # Subagentes especializados (usan los skills y escriben en findings/)
+    │   ├── subagente_api_rest.md   → subagente-api-rest
+    │   ├── subagente_graphql.md    → subagente-graphql
+    │   └── subagente_web.md        → subagente-web
     └── skills/                 # Metodologías de prueba (114), un nivel, agrupadas por prefijo
         ├── api-*/SKILL.md      # REST — OWASP API Top 10:2023, reconocimiento, fuzzing (15)
         ├── gql-*/SKILL.md      # GraphQL — reconocimiento y pentesting (10)
@@ -30,7 +34,7 @@ conecta/
 
 ## Cómo usarlo
 
-1. **Define el alcance.** Completa `scope/scope.md` con el objetivo, entorno y autorización de la evaluación.
+1. **Define el alcance.** Completa `scope/scope.md` con el objetivo, entorno, ventana de tiempo y autorización de la evaluación, y añade cada objetivo al bloque `scope-targets`. Sin eso, el hook bloquea toda petición de red.
 2. **Abre Claude Code en la raíz del proyecto.** `CLAUDE.md` se carga automáticamente como contexto.
 3. **Delega al subagente correspondiente** según lo que vas a evaluar:
    - `subagente-api-rest` — APIs REST (BOLA, BFLA, autenticación, consumo de recursos).
@@ -39,7 +43,7 @@ conecta/
 
    Puedes invocarlos explícitamente ("usa el subagente-api-rest para revisar este endpoint") o dejar que Claude Code lo haga automáticamente según tu pedido. Verifica que aparezcan con `/agents`.
 4. **Los skills se activan según el contexto de la prueba** (reconocimiento, autenticación, criptografía débil, configuración, etc.) — no necesitas invocarlos manualmente en la mayoría de los casos.
-5. **Documenta cada hallazgo** con el formato de `CLAUDE.md` sección 5, y guárdalo en `findings/<proyecto>/`.
+5. **Documenta cada hallazgo** copiando `findings/_plantilla.md` a `findings/<proyecto>/<AAAA-MM-DD>-<ID>.md` (ver `findings/README.md`).
 6. **Actualiza `.claude/memory/<proyecto>.md`** al cerrar la sesión, para que la próxima evaluación de ese mismo proyecto parta de donde quedó esta.
 
 ## Marcos de referencia
@@ -52,7 +56,8 @@ conecta/
 
 ## Controles de seguridad del propio agente
 
-- `.claude/settings.json` bloquea comandos destructivos y exige confirmación antes de cualquier petición de red real.
+- `.claude/settings.json` bloquea comandos destructivos y exige confirmación antes de usar herramientas de red (`curl`, `wget`, `httpx`, `ffuf`, `sqlmap`, `nuclei`, `nmap`, `nc`, `newman`) o los intérpretes `python3` y `node`.
+- `.claude/hooks/scope_guard.py` revisa cada llamada a Bash y WebFetch, también las de los subagentes, y **deniega** las dirigidas a objetivos que no están en el bloque `scope-targets` de `scope/scope.md` o fuera de su ventana de tiempo. Si no logra identificar el objetivo, pide confirmación. Es un control de apoyo: no sustituye la autorización formal ni detecta destinos construidos dinámicamente dentro de un script.
 - `CLAUDE.md` define límites operacionales explícitos: sin pruebas de denegación de servicio sin autorización, profundidad de explotación limitada a la PoC mínima, manejo obligatorio de datos sensibles encontrados durante las pruebas.
 
 ## Agregar un nuevo skill
