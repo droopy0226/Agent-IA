@@ -25,7 +25,8 @@ conecta/
     │   ├── subagente_api_rest.md   → subagente-api-rest
     │   ├── subagente_graphql.md    → subagente-graphql
     │   └── subagente_web.md        → subagente-web
-    └── skills/                 # Metodologías de prueba (114), un nivel, agrupadas por prefijo
+    └── skills/                 # Metodologías de prueba, un nivel, agrupadas por prefijo
+        ├── orquestador-pentest/ # Coordina los subagentes (SKILL.md + brief-subagente.md)
         ├── api-*/SKILL.md      # REST — OWASP API Top 10:2023, reconocimiento, fuzzing (15)
         ├── gql-*/SKILL.md      # GraphQL — reconocimiento y pentesting (10)
         └── web-*/SKILL.md      # Web — categorías WSTG: recon, config, ident, authn, authz,
@@ -36,7 +37,9 @@ conecta/
 
 1. **Define el alcance.** Completa `scope/scope.md` con el objetivo, entorno, ventana de tiempo y autorización de la evaluación, y añade cada objetivo al bloque `scope-targets`. Sin eso, el hook bloquea toda petición de red.
 2. **Abre Claude Code en la raíz del proyecto.** `CLAUDE.md` se carga automáticamente como contexto.
-3. **Delega al subagente correspondiente** según lo que vas a evaluar:
+3. **Evaluación completa: usa el orquestador.** `/orquestador-pentest <id-de-entrada | slug-del-proyecto>` valida el alcance, propone un plan para que lo apruebes, lanza los subagentes en paralelo, consolida y deduplica los hallazgos (asigna los IDs) y actualiza la memoria del proyecto. Con `--reverificar` solo vuelve a probar los hallazgos abiertos.
+
+   Para una prueba puntual (un endpoint o un control), **delega directamente al subagente correspondiente**:
    - `subagente-api-rest` — APIs REST (BOLA, BFLA, autenticación, consumo de recursos).
    - `subagente-graphql` — servicios GraphQL (introspección, profundidad de consultas, autorización en resolvers).
    - `subagente-web` — aplicaciones web (sesiones, cabeceras, flujos de autenticación).
