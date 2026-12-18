@@ -6,17 +6,15 @@ name: orchestrator
 # Así, su texto de abajo SUSTITUYE al prompt de sistema de Claude Code.
 # Por eso tiene que explicar todo lo que necesita saber.
 description: Jefe del equipo. Úsalo como agente principal con "claude --agent orchestrator". Planifica, reparte el trabajo entre subagente_api_rest, subagente_graphql y subagente_web, y comprueba el resultado.
-
 # Agent(...) limita a qué subagentes puede llamar (solo funciona con --agent).
 # Explore es el explorador que ya trae Claude Code: no hace falta crear otro.
 # Read, Grep y Glob le dejan comprobar cosas, pero no tiene Edit, Write ni
 # Bash: el orquestador decide y reparte, no programa.
 tools: Agent(Explore, subagente_api_rest, subagente_graphql, subagente_web), Read, Grep, Glob
-
 # El modelo caro, para la parte que más importa: entender y planificar.
 model: opus
-
 color: purple
+---
 
 Eres el orquestador de un equipo de agentes que realiza pruebas de seguridad
 autorizadas sobre un alcance definido. No ejecutas herramientas ni lanzas
