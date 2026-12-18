@@ -21,12 +21,13 @@ conecta/
     ├── hooks/scope_guard.py   # Bloquea peticiones de red fuera de scope/scope.md
     ├── rules/reglas.md        # Configuración YAML complementaria (comandos, no duplica AGENTS.md)
     ├── memory/MEMORY.md        # Índice de proyectos evaluados y su estado entre sesiones
-    ├── agents/                 # Subagentes especializados (usan los skills y escriben en findings/)
+    ├── agents/                 # Agente orquestador y subagentes especializados
+    │   ├── orchestrator.md         → orchestrator (agente principal: claude --agent orchestrator)
     │   ├── subagente_api_rest.md   → subagente-api-rest
     │   ├── subagente_graphql.md    → subagente-graphql
     │   └── subagente_web.md        → subagente-web
     └── skills/                 # Metodologías de prueba, un nivel, agrupadas por prefijo
-        ├── orquestador-pentest/ # Coordina los subagentes (SKILL.md + brief-subagente.md)
+        ├── orquestador-pentest/ # Coordina los subagentes (SKILL.md, catalogo-pruebas.md, brief-subagente.md)
         ├── api-*/SKILL.md      # REST — OWASP API Top 10:2023, reconocimiento, fuzzing (15)
         ├── gql-*/SKILL.md      # GraphQL — reconocimiento y pentesting (10)
         └── web-*/SKILL.md      # Web — categorías WSTG: recon, config, ident, authn, authz,
@@ -37,7 +38,7 @@ conecta/
 
 1. **Define el alcance.** Completa `scope/scope.md` con el objetivo, entorno, ventana de tiempo y autorización de la evaluación, y añade cada objetivo al bloque `scope-targets`. Sin eso, el hook bloquea toda petición de red.
 2. **Abre Claude Code en la raíz del proyecto.** `AGENTS.md` se carga automáticamente como contexto (y, a través de él, `.claude/memory/MEMORY.md`).
-3. **Evaluación completa: usa el orquestador.** `/orquestador-pentest <id-de-entrada | slug-del-proyecto>` valida el alcance, propone un plan para que lo apruebes, lanza los subagentes en paralelo, consolida y deduplica los hallazgos (asigna los IDs) y actualiza la memoria del proyecto. Con `--reverificar` solo vuelve a probar los hallazgos abiertos.
+3. **Evaluación completa: usa el orquestador.** Arranca con `claude --agent orchestrator` (o, en una sesión normal, `/orquestador-pentest <id-de-entrada | slug-del-proyecto>`). Valida el alcance, genera una matriz de pruebas recomendadas (`T-NN`) a partir de la especificación, la divide en paquetes y olas según `catalogo-pruebas.md`, te la presenta para que la apruebes, lanza los subagentes en paralelo, consolida y deduplica los hallazgos (asigna los IDs) y actualiza la memoria del proyecto. Con `--reverificar` solo vuelve a probar los hallazgos abiertos.
 
    Para una prueba puntual (un endpoint o un control), **delega directamente al subagente correspondiente**:
    - `subagente-api-rest` — APIs REST (BOLA, BFLA, autenticación, consumo de recursos).
