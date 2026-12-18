@@ -8,7 +8,7 @@ venv/
 .claude/settings.local.json
 CLAUDE.local.md
 
-# Secretos y variables de entorno: tokens y credenciales de prueba nunca se versionan (CLAUDE.md §9)
+# Secretos y variables de entorno: tokens y credenciales de prueba nunca se versionan (AGENTS.md §9)
 .env
 .env.*
 *.pem

@@ -37,12 +37,19 @@ NET_TOOLS = {
     "masscan", "whatweb", "katana", "testssl", "testssl.sh", "sslscan", "http",
     "https", "grpcurl", "websocat", "telnet", "openssl",
 }
-# Intérpretes: solo se revisan si el comando contiene una URL o un host:puerto.
+# Intérpretes: se revisan si el comando contiene una URL, un host:puerto o un
+# dominio/IP suelto como argumento (python3 scan.py --target ejemplo.com).
 INTERPRETERS = {"python", "python3", "node", "npx", "ruby", "perl", "php"}
+# Opciones de intérprete cuyo argumento siguiente es un módulo, no un host
+# (python3 -m http.server, perl -MIO::Socket...).
+INTERP_MODULE_FLAGS = {"-m", "-M", "-r", "--require"}
+# Shells y eval: el script que reciben se analiza de nuevo como un comando.
+SHELLS = {"bash", "sh", "zsh", "dash", "ksh"}
+MAX_DEPTH = 5
 # Envoltorios que preceden al comando real.
 WRAPPERS = {"sudo", "env", "time", "timeout", "exec", "nohup", "proxychains", "proxychains4"}
 # Extensiones que indican un archivo local y no un dominio (hosts.txt, out.json...).
-FILE_EXT_RE = re.compile(r"\.(txt|json|ya?ml|xml|csv|py|js|sh|md|log|html?|out|nmap|gnmap|lst|conf|cfg|ini|har|pem|key|crt)$", re.I)
+FILE_EXT_RE = re.compile(r"\.(txt|json|ya?ml|xml|csv|py|js|sh|md|log|html?|out|nmap|gnmap|lst|conf|cfg|ini|har|pem|key|crt|ts|tsx|jsx|mjs|cjs|rb|pl|php|ipynb|toml|sql|env|zip|gz|tar|pcap)$", re.I)
 
 URL_RE = re.compile(r"\b(?:https?|wss?|ftp)://[^\s'\"<>`|;)]+", re.I)
 HOSTPORT_RE = re.compile(r"^\[?([A-Za-z0-9.\-:]+?)\]?:(\d{1,5})$")
@@ -147,13 +154,28 @@ def segments(command: str):
         yield current
 
 
-def bash_targets(command: str):
+def nested_script(tool: str, args: list):
+    """Script que ejecutará un shell (bash -c "…", sh -lc "…") o eval; None si no hay."""
+    if tool == "eval":
+        return " ".join(args) or None
+    for i, arg in enumerate(args):
+        if arg.startswith("-") and not arg.startswith("--") and "c" in arg[1:]:
+            return args[i + 1] if i + 1 < len(args) else None
+        if not arg.startswith("-"):
+            return None  # bash script.sh: el contenido del archivo no se analiza
+    return None
+
+
+def bash_targets(command: str, depth: int = 0):
     """Devuelve (usa_red, objetivos) para un comando Bash.
 
     Solo se analizan subcomandos que empiezan por una herramienta de red o un
     intérprete, para no bloquear git, grep, echo, etc. que mencionen una URL.
+    Los scripts pasados a bash -c / sh -c / eval se analizan de forma recursiva.
     """
     uses_net, targets = False, set()
+    if depth > MAX_DEPTH:
+        return True, set()  # anidamiento sospechoso: se trata como red sin objetivo → ask
     for tokens in segments(command):
         while tokens and ("=" in tokens[0] and not tokens[0].startswith("-")
                           or os.path.basename(tokens[0]) in WRAPPERS):
@@ -165,20 +187,38 @@ def bash_targets(command: str):
         if not tokens:
             continue
         tool = os.path.basename(tokens[0])
+        if tool in SHELLS or tool == "eval":
+            script = nested_script(tool, tokens[1:])
+            if script:
+                sub_net, sub_targets = bash_targets(script, depth + 1)
+                uses_net = uses_net or sub_net
+                targets |= sub_targets
+            continue
         is_net, is_interp = tool in NET_TOOLS, tool in INTERPRETERS
         if not (is_net or is_interp):
             continue
+        skip_next = False
+        script_seen = not is_interp  # en un intérprete, el 1.er posicional es script/paquete
         for tok in tokens[1:]:
+            if skip_next:
+                skip_next = False
+                continue
+            if is_interp and tok in INTERP_MODULE_FLAGS:
+                skip_next = True  # python3 -m http.server: módulo, no dominio
+                continue
             urls = URL_RE.findall(tok)
             if urls:  # incluye URLs dentro de código (python3 -c "...")
                 targets.update(urls)
                 uses_net = True
                 continue
-            if tok.startswith("-") or FILE_EXT_RE.search(tok) or os.path.exists(tok):
+            if tok.startswith("-"):
                 continue
-            if is_net and looks_like_host(tok):
-                targets.add(tok)
-            elif is_interp and HOSTPORT_RE.match(tok) and looks_like_host(tok):
+            if not script_seen:
+                script_seen = True  # python3 poc.py / node app.ts / npx paquete
+                continue
+            if FILE_EXT_RE.search(tok) or os.path.exists(tok):
+                continue
+            if looks_like_host(tok):
                 targets.add(tok)
                 uses_net = True
         uses_net = uses_net or is_net

@@ -37,12 +37,12 @@ Carga con la herramienta `Skill` el skill que corresponda a cada fase antes de p
 - Fuzzing: `api-fuzz-asignacion-masiva`, `api-fuzz-parametros-limites`
 - Tokens JWT: `web-sesion-jwt`
 
-No hay skill para API9:2023 (Improper Inventory Management): evalúalo con el criterio de CLAUDE.md e indícalo en el informe.
+No hay skill para API9:2023 (Improper Inventory Management): evalúalo con el criterio de AGENTS.md e indícalo en el informe.
 
 ## Registro de hallazgos
 - **Modo orquestado:** si tu prompt empieza con `MODO ORQUESTADO`, sus reglas y entregables prevalecen sobre las siguientes: escribe borradores con `id: PENDIENTE` en la ruta `salidas/…/borradores/` que te indiquen, no escribas en `findings/` ni en `.claude/memory/`, y devuelve el informe final con el formato pedido.
 - Solo escribe dentro de `findings/` (y en `.claude/memory/<proyecto>.md` si se te pide actualizar la memoria). No modifiques ningún otro archivo del repositorio.
 - Crea cada hallazgo a partir de `findings/_plantilla.md`, en `findings/<proyecto>/<AAAA-MM-DD>-<ID>.md`, siguiendo `findings/README.md`.
-- Enmascara tokens, credenciales y PII según la sección 9 de CLAUDE.md antes de escribirlos en disco.
+- Enmascara tokens, credenciales y PII según la sección 9 de AGENTS.md antes de escribirlos en disco.
 
 Antes de ejecutar cualquier prueba activa, verifica que el objetivo esté dentro del alcance autorizado en `scope/scope.md`. Si el alcance no cubre el objetivo o no está definido, detente y señálalo en lugar de continuar.

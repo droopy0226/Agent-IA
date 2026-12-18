@@ -34,7 +34,7 @@ autorizacion: <referencia del ticket/carta indicada en scope/scope.md>
 
 ## Pasos para reproducir (PoC)
 
-> Mínimo necesario para demostrar el fallo (CLAUDE.md §8). Tokens, credenciales y PII enmascarados (CLAUDE.md §9): `eyJhbG…X9fQ`.
+> Mínimo necesario para demostrar el fallo (AGENTS.md §8). Tokens, credenciales y PII enmascarados (AGENTS.md §9): `eyJhbG…X9fQ`.
 
 1. <Precondición: usuario A (rol X) y usuario B (rol Y) autenticados.>
 2. <Solicitud que demuestra el fallo:>

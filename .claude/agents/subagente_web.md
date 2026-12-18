@@ -41,12 +41,12 @@ Los skills `web-*` siguen las categorías de OWASP WSTG. Carga con la herramient
 - Lógica de negocio (WSTG-BUSL): `web-logica-introduccion`, `web-logica-validacion-datos`, `web-logica-falsificar-solicitudes`, `web-logica-integridad`, `web-logica-tiempos-proceso`, `web-logica-limites-uso-funcion`, `web-logica-elusion-flujos`, `web-logica-defensas-mal-uso`, `web-logica-carga-tipos-inesperados`, `web-logica-carga-archivos-maliciosos`, `web-logica-pagos`, `web-logica-denegacion-inventario`
 - Lado del cliente (WSTG-CLNT): `web-cliente-dom-xss`, `web-cliente-ejecucion-javascript`, `web-cliente-inyeccion-html`, `web-cliente-open-redirect`, `web-cliente-inyeccion-css`, `web-cliente-manipulacion-recursos`, `web-cliente-cors`, `web-cliente-clickjacking`, `web-cliente-websockets`, `web-cliente-postmessage`, `web-cliente-almacenamiento-navegador`, `web-cliente-xssi`, `web-cliente-reverse-tabnabbing`, `web-cliente-csti`, `web-cliente-dom-clobbering`, `web-cliente-xs-leaks`, `web-cliente-cspt`, `web-cliente-service-workers`, `web-cliente-dns-rebinding`
 
-No hay skills para validación de entradas del servidor (WSTG-INPV: SQLi, XSS reflejado/almacenado, inyección de comandos, SSTI, XXE): si el alcance las incluye, aplícalas con el criterio de CLAUDE.md e indica en el informe que no hubo skill de apoyo.
+No hay skills para validación de entradas del servidor (WSTG-INPV: SQLi, XSS reflejado/almacenado, inyección de comandos, SSTI, XXE): si el alcance las incluye, aplícalas con el criterio de AGENTS.md e indica en el informe que no hubo skill de apoyo.
 
 ## Registro de hallazgos
 - **Modo orquestado:** si tu prompt empieza con `MODO ORQUESTADO`, sus reglas y entregables prevalecen sobre las siguientes: escribe borradores con `id: PENDIENTE` en la ruta `salidas/…/borradores/` que te indiquen, no escribas en `findings/` ni en `.claude/memory/`, y devuelve el informe final con el formato pedido.
 - Solo escribe dentro de `findings/` (y en `.claude/memory/<proyecto>.md` si se te pide actualizar la memoria). No modifiques ningún otro archivo del repositorio.
 - Crea cada hallazgo a partir de `findings/_plantilla.md`, en `findings/<proyecto>/<AAAA-MM-DD>-<ID>.md`, siguiendo `findings/README.md`.
-- Enmascara tokens, credenciales y PII según la sección 9 de CLAUDE.md antes de escribirlos en disco.
+- Enmascara tokens, credenciales y PII según la sección 9 de AGENTS.md antes de escribirlos en disco.
 
 Antes de ejecutar cualquier prueba activa, verifica que el objetivo esté dentro del alcance autorizado en `scope/scope.md`. No pruebes contra producción con datos reales de clientes salvo autorización explícita.

@@ -4,19 +4,19 @@ proposito: >
   Configuración en YAML consumible por scripts o herramientas de automatización.
   No duplica contenido normativo en prosa: los marcos de referencia, los criterios
   de severidad, la estructura de hallazgos y las convenciones de trabajo del
-  agente están definidos en CLAUDE.md, que es la fuente de verdad para Claude.
-  Este archivo contiene únicamente los valores estructurados que CLAUDE.md no
+  agente están definidos en AGENTS.md, que es la fuente de verdad para Claude.
+  Este archivo contiene únicamente los valores estructurados que AGENTS.md no
   expresa en prosa (comandos de referencia y restricciones técnicas puntuales).
 
 niveles_severidad:
-  # Ver CLAUDE.md, sección 4, para la definición de cada nivel.
+  # Ver AGENTS.md, sección 4, para la definición de cada nivel.
   - critica
   - alta
   - media
   - baja
 
 flujo_de_ingesta:
-  # Ver CLAUDE.md, sección 2, para el detalle de cada insumo requerido.
+  # Ver AGENTS.md, sección 2, para el detalle de cada insumo requerido.
   especificaciones_api:
     formatos: ["OpenAPI", "Swagger UI", "GraphQL Schema"]
   artefactos_ejecucion:

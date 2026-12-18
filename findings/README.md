@@ -1,6 +1,6 @@
 # Hallazgos
 
-Registro de hallazgos de todas las evaluaciones, con seguimiento de su ciclo de vida entre sesiones (CLAUDE.md §5 y §13).
+Registro de hallazgos de todas las evaluaciones, con seguimiento de su ciclo de vida entre sesiones (AGENTS.md §5 y §13).
 
 ## Estructura
 
@@ -19,7 +19,7 @@ Ejemplo: `findings/crapi/2026-12-16-CRAPI-001.md`.
 - **ID:** `<PROYECTO>-<NNN>`, en mayúsculas y con numeración correlativa por proyecto (`CRAPI-001`, `CRAPI-002`…). Un ID no se reutiliza nunca, aunque el hallazgo se cierre.
 - **Nombre del archivo:** la fecha es la de **detección** y no cambia. Las verificaciones posteriores se registran en `fecha_ultima_verificacion` y en el historial.
 - **Un hallazgo por archivo.** Si se repite en varios endpoints con la misma causa raíz, se documenta en un solo hallazgo con todos los endpoints afectados.
-- **Datos sensibles:** tokens, credenciales y PII se enmascaran antes de escribirlos (CLAUDE.md §9). Nunca se guardan respuestas completas con datos reales.
+- **Datos sensibles:** tokens, credenciales y PII se enmascaran antes de escribirlos (AGENTS.md §9). Nunca se guardan respuestas completas con datos reales.
 
 ## Ciclo de vida
 

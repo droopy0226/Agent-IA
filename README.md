@@ -4,22 +4,22 @@ Agente de Claude Code para la evaluación continua de seguridad de las APIs, mic
 
 ## Antes de usarlo
 
-**No ejecutes ninguna prueba activa sin completar primero `scope/scope.md`** con el alcance real autorizado (dominios/IPs, entorno, ventana de tiempo, autorización formal). El agente está instruido para detenerse y pedir el alcance si este archivo está vacío o incompleto — ver `CLAUDE.md`, sección 7.
+**No ejecutes ninguna prueba activa sin completar primero `scope/scope.md`** con el alcance real autorizado (dominios/IPs, entorno, ventana de tiempo, autorización formal). El agente está instruido para detenerse y pedir el alcance si este archivo está vacío o incompleto — ver `AGENTS.md`, sección 7.
 
 ## Estructura del proyecto
 
 ```
 conecta/
-├── CLAUDE.md                  # Contexto, marcos, severidad, reglas de operación (fuente de verdad)
+├── AGENTS.md                  # Contexto, marcos, severidad, reglas de operación (fuente de verdad)
 ├── scope/scope.md             # Alcance autorizado; el bloque `scope-targets` lo aplica el hook
 ├── findings/                  # Hallazgos generados, por proyecto evaluado
 │   ├── README.md              # Convención de nombres, IDs y ciclo de vida
-│   ├── _plantilla.md          # Plantilla de hallazgo (formato CLAUDE.md §5)
+│   ├── _plantilla.md          # Plantilla de hallazgo (formato AGENTS.md §5)
 │   └── <proyecto>/<AAAA-MM-DD>-<ID>.md
 └── .claude/
     ├── settings.json          # Permisos (deny/ask) y registro del hook de alcance
     ├── hooks/scope_guard.py   # Bloquea peticiones de red fuera de scope/scope.md
-    ├── rules/reglas.md        # Configuración YAML complementaria (comandos, no duplica CLAUDE.md)
+    ├── rules/reglas.md        # Configuración YAML complementaria (comandos, no duplica AGENTS.md)
     ├── memory/MEMORY.md        # Índice de proyectos evaluados y su estado entre sesiones
     ├── agents/                 # Subagentes especializados (usan los skills y escriben en findings/)
     │   ├── subagente_api_rest.md   → subagente-api-rest
@@ -36,7 +36,7 @@ conecta/
 ## Cómo usarlo
 
 1. **Define el alcance.** Completa `scope/scope.md` con el objetivo, entorno, ventana de tiempo y autorización de la evaluación, y añade cada objetivo al bloque `scope-targets`. Sin eso, el hook bloquea toda petición de red.
-2. **Abre Claude Code en la raíz del proyecto.** `CLAUDE.md` se carga automáticamente como contexto.
+2. **Abre Claude Code en la raíz del proyecto.** `AGENTS.md` se carga automáticamente como contexto (y, a través de él, `.claude/memory/MEMORY.md`).
 3. **Evaluación completa: usa el orquestador.** `/orquestador-pentest <id-de-entrada | slug-del-proyecto>` valida el alcance, propone un plan para que lo apruebes, lanza los subagentes en paralelo, consolida y deduplica los hallazgos (asigna los IDs) y actualiza la memoria del proyecto. Con `--reverificar` solo vuelve a probar los hallazgos abiertos.
 
    Para una prueba puntual (un endpoint o un control), **delega directamente al subagente correspondiente**:
@@ -61,7 +61,7 @@ conecta/
 
 - `.claude/settings.json` bloquea comandos destructivos y exige confirmación antes de usar herramientas de red (`curl`, `wget`, `httpx`, `ffuf`, `sqlmap`, `nuclei`, `nmap`, `nc`, `newman`) o los intérpretes `python3` y `node`.
 - `.claude/hooks/scope_guard.py` revisa cada llamada a Bash y WebFetch, también las de los subagentes, y **deniega** las dirigidas a objetivos que no están en el bloque `scope-targets` de `scope/scope.md` o fuera de su ventana de tiempo. Si no logra identificar el objetivo, pide confirmación. Es un control de apoyo: no sustituye la autorización formal ni detecta destinos construidos dinámicamente dentro de un script.
-- `CLAUDE.md` define límites operacionales explícitos: sin pruebas de denegación de servicio sin autorización, profundidad de explotación limitada a la PoC mínima, manejo obligatorio de datos sensibles encontrados durante las pruebas.
+- `AGENTS.md` define límites operacionales explícitos: sin pruebas de denegación de servicio sin autorización, profundidad de explotación limitada a la PoC mínima, manejo obligatorio de datos sensibles encontrados durante las pruebas.
 
 ## Agregar un nuevo skill
 
