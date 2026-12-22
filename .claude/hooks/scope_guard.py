@@ -1,18 +1,26 @@
 #!/usr/bin/env python3
-"""Hook PreToolUse: bloquea peticiones de red a objetivos fuera de scope/scope.md.
+"""Hook PreToolUse: bloquea peticiones de red a objetivos fuera del alcance autorizado.
 
 Se ejecuta antes de cada llamada a Bash y WebFetch (también las de los subagentes).
-Lee de scope/scope.md:
+Archivos de alcance que lee:
+  - scope/scope.md           alcance global (opcional si hay alcances por entrada)
+  - entrada/<id>/scope.md    alcance de cada entrada, generado por el sitio web
+Cada archivo es independiente y solo cuenta si está VIGENTE: tiene objetivos,
+la fecha de hoy está dentro de su ventana y tiene referencia de autorización.
+Un objetivo se permite si figura en al menos un archivo vigente.
+
+De cada archivo se lee:
   - El bloque ```scope-targets``` con un objetivo por línea:
       host            api-staging.ejemplo.com
       comodín         *.staging.ejemplo.com   (solo subdominios, no el dominio base)
       host:puerto     localhost:3000          (solo ese puerto)
       IP o CIDR       10.20.0.0/24
   - "Fecha de inicio: AAAA-MM-DD" y "Fecha de fin: AAAA-MM-DD" (ventana inclusiva).
+  - "Documento/ticket de autorización: <referencia>" (obligatorio, no vacío).
 
 Decisiones:
-  - deny: el objetivo no está en scope.md, no hay objetivos definidos o la fecha
-          actual está fuera de la ventana.
+  - deny: no hay ningún archivo de alcance vigente, o el objetivo no figura en
+          ninguno de los vigentes.
   - ask:  se invoca una herramienta de red pero no se pudo identificar el objetivo.
   - nada: objetivo autorizado o comando sin actividad de red; se aplican los
           permisos normales de settings.json.
@@ -65,12 +73,18 @@ def decide(decision: str, reason: str) -> None:
     sys.exit(0)
 
 
+AUTH_RE = re.compile(r"Documento/ticket de autorizaci[oó]n:[ \t]*([^\n]*)", re.I)
+PLACEHOLDER_RE = re.compile(r"^(<.*>|_+|-+|n/?a|pendiente|tbd)?$", re.I)
+
+
 def load_scope(path: Path):
-    """Devuelve (objetivos, inicio, fin, error)."""
-    if not path.is_file():
-        return [], None, None, f"No existe {path}"
-    text = path.read_text(encoding="utf-8")
-    block = re.search(r"```scope-targets\s*\n(.*?)```", text, re.S)
+    """Devuelve (objetivos, inicio, fin, autorizacion, error)."""
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [], None, None, None, f"no se pudo leer ({exc.__class__.__name__})"
+    text = re.sub(r"<!--.*?-->", "", text, flags=re.S)  # ignora los comentarios HTML
+    block = re.search(r"```scope-targets[ \t]*\n(.*?)```", text, re.S)
     targets = []
     if block:
         for line in block.group(1).splitlines():
@@ -84,8 +98,48 @@ def load_scope(path: Path):
             try:
                 dates[key] = datetime.date.fromisoformat(m.group(1))
             except ValueError:
-                return [], None, None, f"Fecha de {key} inválida en scope.md"
-    return targets, dates.get("inicio"), dates.get("fin"), None
+                return [], None, None, None, f"Fecha de {key} inválida"
+    m = AUTH_RE.search(text)
+    auth = m.group(1).strip() if m else ""
+    if PLACEHOLDER_RE.match(auth):
+        auth = ""
+    return targets, dates.get("inicio"), dates.get("fin"), auth, None
+
+
+def scope_files(project: Path):
+    """scope/scope.md y entrada/*/scope.md que existan, en orden estable."""
+    files = []
+    global_scope = project / "scope" / "scope.md"
+    if global_scope.is_file():
+        files.append(global_scope)
+    entradas = project / "entrada"
+    if entradas.is_dir():
+        files.extend(sorted(p for p in entradas.glob("*/scope.md") if p.is_file()))
+    return files
+
+
+def active_scope(project: Path, today: datetime.date):
+    """Devuelve (objetivos de los alcances vigentes, vigentes, motivos de los no vigentes)."""
+    targets, active, rejected = [], [], []
+    for path in scope_files(project):
+        rel = path.relative_to(project).as_posix()
+        entries, start, end, auth, err = load_scope(path)
+        if err:
+            reason = err
+        elif not entries:
+            reason = "sin objetivos en ```scope-targets```"
+        elif not start or not end:
+            reason = "sin Fecha de inicio / Fecha de fin"
+        elif not start <= today <= end:
+            reason = f"ventana {start} – {end} no vigente"
+        elif not auth:
+            reason = "sin Documento/ticket de autorización"
+        else:
+            targets.extend(entries)
+            active.append(rel)
+            continue
+        rejected.append(f"{rel} ({reason})")
+    return targets, active, rejected
 
 
 def split_target(target: str):
@@ -242,30 +296,24 @@ def main() -> None:
         return
 
     project = Path(os.environ.get("CLAUDE_PROJECT_DIR") or data.get("cwd") or ".")
-    scope, start, end, err = load_scope(project / "scope" / "scope.md")
-    if err:
-        decide("deny", f"Control de alcance: {err}.")
-    if not scope:
-        decide("deny", "Control de alcance: scope/scope.md no define objetivos en el "
-                       "bloque ```scope-targets```. Completa el alcance antes de probar.")
     today = datetime.date.today()
-    if not start or not end:
-        decide("deny", "Control de alcance: falta la ventana de tiempo (Fecha de inicio / "
-                       "Fecha de fin) en scope/scope.md.")
-    if not start <= today <= end:
-        decide("deny", f"Control de alcance: hoy ({today}) está fuera de la ventana "
-                       f"autorizada {start} – {end}.")
+    scope, active, rejected = active_scope(project, today)
+    if not active:
+        detail = "; ".join(rejected) if rejected else "no existe scope/scope.md ni entrada/*/scope.md"
+        decide("deny", f"Control de alcance: no hay ningún alcance vigente hoy ({today}): "
+                       f"{detail}. Completa o renueva el alcance antes de probar.")
     if not targets:
         decide("ask", "Control de alcance: el comando usa una herramienta de red pero no "
-                      "se pudo identificar el objetivo. Confirma que está en scope/scope.md.")
+                      "se pudo identificar el objetivo. Confirma que está en un alcance "
+                      "vigente (" + ", ".join(active) + ").")
     denied = []
     for t in sorted(targets):
         host, port = split_target(t)
         if not host or not target_allowed(host, port, scope):
             denied.append(f"{host or t}{':' + str(port) if port else ''}")
     if denied:
-        decide("deny", "Control de alcance: fuera de scope/scope.md → " + ", ".join(denied))
-
+        decide("deny", "Control de alcance: fuera de los alcances vigentes ("
+                       + ", ".join(active) + ") → " + ", ".join(denied))
 
 if __name__ == "__main__":
     main()

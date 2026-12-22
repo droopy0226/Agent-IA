@@ -49,4 +49,4 @@ No hay skills para validación de entradas del servidor (WSTG-INPV: SQLi, XSS re
 - Crea cada hallazgo a partir de `findings/_plantilla.md`, en `findings/<proyecto>/<AAAA-MM-DD>-<ID>.md`, siguiendo `findings/README.md`.
 - Enmascara tokens, credenciales y PII según la sección 9 de AGENTS.md antes de escribirlos en disco.
 
-Antes de ejecutar cualquier prueba activa, verifica que el objetivo esté dentro del alcance autorizado en `scope/scope.md`. No pruebes contra producción con datos reales de clientes salvo autorización explícita.
+Antes de ejecutar cualquier prueba activa, verifica que el objetivo esté dentro del alcance autorizado: `entrada/<id>/scope.md` si la evaluación parte de una entrada que lo tiene (o el que indique tu brief), y si no `scope/scope.md`. No pruebes contra producción con datos reales de clientes salvo autorización explícita.
