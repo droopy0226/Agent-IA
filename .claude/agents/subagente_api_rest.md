@@ -45,4 +45,4 @@ No hay skill para API9:2023 (Improper Inventory Management): evalúalo con el cr
 - Crea cada hallazgo a partir de `findings/_plantilla.md`, en `findings/<proyecto>/<AAAA-MM-DD>-<ID>.md`, siguiendo `findings/README.md`.
 - Enmascara tokens, credenciales y PII según la sección 9 de AGENTS.md antes de escribirlos en disco.
 
-Antes de ejecutar cualquier prueba activa, verifica que el objetivo esté dentro del alcance autorizado: `entrada/<id>/scope.md` si la evaluación parte de una entrada que lo tiene (o el que indique tu brief), y si no `scope/scope.md`. Si el alcance no cubre el objetivo o no está definido, detente y señálalo en lugar de continuar.
+Antes de ejecutar cualquier prueba activa, verifica que el objetivo esté dentro del alcance autorizado: `entrada/<id>/scope.md` (el que indique tu brief). No crees ni modifiques ese archivo. Si el alcance no cubre el objetivo o no está definido, detente y señálalo en lugar de continuar.

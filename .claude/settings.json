@@ -28,7 +28,8 @@
       "Bash(openssl s_client*)",
       "Bash(python3 *)",
       "Bash(node *)",
-      "WebFetch"
+      "WebFetch",
+      "Edit(/entrada/*/scope.md)"
     ]
   },
   "hooks": {

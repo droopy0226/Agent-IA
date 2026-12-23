@@ -3,8 +3,7 @@
 
 Se ejecuta antes de cada llamada a Bash y WebFetch (también las de los subagentes).
 Archivos de alcance que lee:
-  - scope/scope.md           alcance global (opcional si hay alcances por entrada)
-  - entrada/<id>/scope.md    alcance de cada entrada, generado por el sitio web
+  - entrada/<id>/scope.md    alcance de cada entrada o proyecto
 Cada archivo es independiente y solo cuenta si está VIGENTE: tiene objetivos,
 la fecha de hoy está dentro de su ventana y tiene referencia de autorización.
 Un objetivo se permite si figura en al menos un archivo vigente.
@@ -107,15 +106,8 @@ def load_scope(path: Path):
 
 
 def scope_files(project: Path):
-    """scope/scope.md y entrada/*/scope.md que existan, en orden estable."""
-    files = []
-    global_scope = project / "scope" / "scope.md"
-    if global_scope.is_file():
-        files.append(global_scope)
-    entradas = project / "entrada"
-    if entradas.is_dir():
-        files.extend(sorted(p for p in entradas.glob("*/scope.md") if p.is_file()))
-    return files
+    """entrada/*/scope.md que existan, en orden estable."""
+    return sorted(p for p in (project / "entrada").glob("*/scope.md") if p.is_file())
 
 
 def active_scope(project: Path, today: datetime.date):
@@ -299,7 +291,7 @@ def main() -> None:
     today = datetime.date.today()
     scope, active, rejected = active_scope(project, today)
     if not active:
-        detail = "; ".join(rejected) if rejected else "no existe scope/scope.md ni entrada/*/scope.md"
+        detail = "; ".join(rejected) if rejected else "no existe ningún entrada/*/scope.md"
         decide("deny", f"Control de alcance: no hay ningún alcance vigente hoy ({today}): "
                        f"{detail}. Completa o renueva el alcance antes de probar.")
     if not targets:

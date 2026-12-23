@@ -4,7 +4,7 @@ Agente de Claude Code para la evaluación continua de seguridad de las APIs, mic
 
 ## Antes de usarlo
 
-**No ejecutes ninguna prueba activa sin un alcance vigente**: `entrada/<id>/scope.md` (lo genera el sitio web para cada entrada) o, en su defecto, `scope/scope.md`, con el alcance real autorizado (dominios/IPs, entorno, ventana de tiempo, autorización formal). El agente está instruido para detenerse y pedir el alcance si está vacío, vencido o incompleto — ver `AGENTS.md`, sección 7.
+**No ejecutes ninguna prueba activa sin un alcance vigente**: `entrada/<id>/scope.md`, con el alcance real autorizado (dominios/IPs, entorno, ventana de tiempo, autorización formal). El agente está instruido para detenerse y pedir el alcance si está vacío, vencido o incompleto — ver `AGENTS.md`, sección 7.
 
 ## Estructura del proyecto
 
@@ -12,7 +12,6 @@ Agente de Claude Code para la evaluación continua de seguridad de las APIs, mic
 conecta/
 ├── AGENTS.md                  # Contexto, marcos, severidad, reglas de operación (fuente de verdad)
 ├── scope/
-│   ├── scope.md               # Alcance global; el bloque `scope-targets` lo aplica el hook
 │   └── plantilla-entrada.md   # Formato de entrada/<id>/scope.md (lo escribe el sitio web)
 ├── entrada/<id>/              # Insumos de cada evaluación: contexto.json, especificación, scope.md
 ├── findings/                  # Hallazgos generados, por proyecto evaluado
@@ -38,7 +37,7 @@ conecta/
 
 ## Cómo usarlo
 
-1. **Define el alcance.** Al registrar una entrada, el sitio web escribe `entrada/<id>/scope.md` con el formato de `scope/plantilla-entrada.md`. Para evaluaciones que no parten de una entrada, completa `scope/scope.md`. En ambos casos debe haber objetivos en el bloque `scope-targets`, una ventana de tiempo que incluya hoy y una referencia de autorización; si no hay ningún alcance vigente, el hook bloquea toda petición de red.
+1. **Define el alcance.** Vive en `entrada/<id>/scope.md` (formato de `scope/plantilla-entrada.md`). Lo escribe el sitio web o, si falta, el orquestador con los objetivos, fechas y autorización que declares, tras tu confirmación. Sin un alcance vigente, el hook bloquea toda petición de red.
 2. **Abre Claude Code en la raíz del proyecto.** `AGENTS.md` se carga automáticamente como contexto (y, a través de él, `.claude/memory/MEMORY.md`).
 3. **Evaluación completa: usa el orquestador.** En una sesión normal de Claude Code, ejecuta `/orquestador-pentest <id-de-entrada | slug-del-proyecto>`. Valida el alcance, genera una matriz de pruebas recomendadas (`T-NN`) a partir de la especificación, la divide en paquetes y olas según `catalogo-pruebas.md`, te la presenta para que la apruebes, lanza los subagentes en paralelo, consolida y deduplica los hallazgos (asigna los IDs) y actualiza la memoria del proyecto. Con `--reverificar` solo vuelve a probar los hallazgos abiertos.
 
@@ -63,7 +62,7 @@ conecta/
 ## Controles de seguridad del propio agente
 
 - `.claude/settings.json` bloquea comandos destructivos y exige confirmación antes de usar herramientas de red (`curl`, `wget`, `httpx`, `ffuf`, `sqlmap`, `nuclei`, `nmap`, `nc`, `newman`) o los intérpretes `python3` y `node`.
-- `.claude/hooks/scope_guard.py` revisa cada llamada a Bash y WebFetch, también las de los subagentes, y **deniega** las dirigidas a objetivos que no están en el bloque `scope-targets` de algún alcance vigente (`scope/scope.md` o `entrada/*/scope.md`, dentro de su ventana y con referencia de autorización). Un objetivo autorizado en una entrada queda permitido mientras ese alcance esté vigente, aunque se trabaje en otra entrada. Si no logra identificar el objetivo, pide confirmación. Es un control de apoyo: no sustituye la autorización formal ni detecta destinos construidos dinámicamente dentro de un script.
+- `.claude/hooks/scope_guard.py` revisa cada llamada a Bash y WebFetch, también las de los subagentes, y **deniega** las dirigidas a objetivos que no están en el bloque `scope-targets` de algún alcance vigente (`entrada/*/scope.md`, dentro de su ventana y con referencia de autorización). Un objetivo autorizado en una entrada queda permitido mientras ese alcance esté vigente, aunque se trabaje en otra entrada. Si no logra identificar el objetivo, pide confirmación. Es un control de apoyo: no sustituye la autorización formal ni detecta destinos construidos dinámicamente dentro de un script.
 - `AGENTS.md` define límites operacionales explícitos: sin pruebas de denegación de servicio sin autorización, profundidad de explotación limitada a la PoC mínima, manejo obligatorio de datos sensibles encontrados durante las pruebas.
 
 ## Agregar un nuevo skill

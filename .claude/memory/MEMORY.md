@@ -6,7 +6,7 @@ Este archivo es el índice general. El detalle de cada proyecto evaluado vive en
 
 | Proyecto | Archivo de memoria | Última evaluación | Estado general |
 | --- | --- | --- | --- |
-| _(ninguno aún)_ | — | — | — |
+| crAPI (localhost:8888) | [crapi.md](crapi.md) | 2026-12-22 | 1 crítica, 4 altas, 3 medias, 2 bajas — todas abiertas |
 
 ## Convención para agregar un proyecto nuevo
 

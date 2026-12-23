@@ -11,7 +11,7 @@ entorno: <Desarrollo | Staging | Producción>
 fecha_deteccion: <AAAA-MM-DD>
 fecha_ultima_verificacion: <AAAA-MM-DD>
 fecha_cierre:                       # solo si estado = Cerrado
-autorizacion: <referencia del ticket/carta indicada en el alcance (entrada/<id>/scope.md o scope/scope.md)>
+autorizacion: <referencia del ticket/carta indicada en el alcance (entrada/<id>/scope.md)>
 ---
 
 # <ID> — <Título del hallazgo>

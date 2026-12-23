@@ -40,4 +40,4 @@ Carga con la herramienta `Skill` el skill que corresponda a cada fase antes de p
 - Crea cada hallazgo a partir de `findings/_plantilla.md`, en `findings/<proyecto>/<AAAA-MM-DD>-<ID>.md`, siguiendo `findings/README.md`.
 - Enmascara tokens, credenciales y PII según la sección 9 de AGENTS.md antes de escribirlos en disco.
 
-Antes de ejecutar cualquier prueba activa, verifica que el objetivo esté dentro del alcance autorizado: `entrada/<id>/scope.md` si la evaluación parte de una entrada que lo tiene (o el que indique tu brief), y si no `scope/scope.md`. Evita pruebas de alto costo/profundidad que puedan degradar el servicio salvo autorización explícita.
+Antes de ejecutar cualquier prueba activa, verifica que el objetivo esté dentro del alcance autorizado: `entrada/<id>/scope.md` (el que indique tu brief). No crees ni modifiques ese archivo. Evita pruebas de alto costo/profundidad que puedan degradar el servicio salvo autorización explícita.
